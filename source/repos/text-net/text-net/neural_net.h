@@ -228,3 +228,66 @@ static float backward_prop(neural_net* net, const float* target, float lr) {
 
     return error;
 }
+
+static void split_autoencoder(neural_net* ae, neural_net* encoder, neural_net* decoder) {
+    unsigned int L = ae->size;
+    unsigned int mid = L / 2;
+
+    unsigned int w_off = 0;
+    unsigned int b_off = 0;
+
+    unsigned int enc_w_off = 0;
+    unsigned int enc_b_off = 0;
+    unsigned int dec_w_off = 0;
+    unsigned int dec_b_off = 0;
+
+    for (unsigned int i = 0; i < mid - 1; i++) {
+        unsigned int in = ae->structure[i];
+        unsigned int out = ae->structure[i + 1];
+
+        unsigned int w_size = in * out;
+        unsigned int b_size = out;
+
+        memcpy(encoder->weights + enc_w_off,
+            ae->weights + w_off,
+            sizeof(float) * w_size);
+
+        memcpy(encoder->bias + enc_b_off,
+            ae->bias + b_off,
+            sizeof(float) * b_size);
+
+        w_off += w_size;
+        b_off += b_size;
+        enc_w_off += w_size;
+        enc_b_off += b_size;
+    }
+
+    for (unsigned int i = mid - 1; i < L - 1; i++) {
+        unsigned int in = ae->structure[i];
+        unsigned int out = ae->structure[i + 1];
+
+        unsigned int w_size = in * out;
+        unsigned int b_size = out;
+
+        memcpy(decoder->weights + dec_w_off,
+            ae->weights + w_off,
+            sizeof(float) * w_size);
+
+        memcpy(decoder->bias + dec_b_off,
+            ae->bias + b_off,
+            sizeof(float) * b_size);
+
+        w_off += w_size;
+        b_off += b_size;
+        dec_w_off += w_size;
+        dec_b_off += b_size;
+    }
+}
+
+static void free_neural_net(neural_net* a) {
+    free(a->bias);
+    free(a->structure);
+    free(a->values);
+    free(a->weights);
+    free(a->zvalues);
+}

@@ -1,0 +1,14 @@
+<UNK>
+<START>
+<END>
+the
+cat
+dog
+sits
+on
+mat
+runs
+fast
+eats
+food
+likes

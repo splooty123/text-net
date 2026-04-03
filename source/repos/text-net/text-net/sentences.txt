@@ -1,0 +1,8 @@
+the cat sits on the mat
+the dog runs fast
+the cat runs fast
+the dog sits on the mat
+the cat eats food
+the dog eats food
+the cat likes the dog
+the dog likes the cat
